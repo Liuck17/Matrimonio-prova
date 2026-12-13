@@ -292,7 +292,7 @@ body.ready .mb{opacity:1}
 .sp:nth-child(odd){transform:rotate(-2deg)}.sp:nth-child(even){transform:rotate(1.8deg) translateY(8px)}
 @-webkit-keyframes mqs{from{-webkit-transform:translate3d(0,0,0)}to{-webkit-transform:translate3d(-50%,0,0)}}@keyframes mqs{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 
-</style><style>[hidden]{display:none!important}#fk{display:grid;gap:14px}</style></head><body><script>try{history.scrollRestoration='manual'}catch(e){}if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}window.scrollTo(0,0);addEventListener('load',function(){scrollTo(0,0);setTimeout(function(){scrollTo(0,0)},60)});addEventListener('pageshow',function(e){if(e.persisted)scrollTo(0,0)});</script>
+</style><style>[hidden]{display:none!important}#fk{display:grid;gap:14px}.hint{font-weight:400;font-size:14px;opacity:.8}#fs{margin:0;padding:14px 18px;display:grid;gap:6px}#fs div{display:flex;justify-content:space-between;font-size:18px}#fs .tot{border-top:1px solid var(--line);padding-top:8px;font-weight:700}</style></head><body><script>try{history.scrollRestoration='manual'}catch(e){}if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}window.scrollTo(0,0);addEventListener('load',function(){scrollTo(0,0);setTimeout(function(){scrollTo(0,0)},60)});addEventListener('pageshow',function(e){if(e.persisted)scrollTo(0,0)});</script>
 <div id="env" aria-hidden="true">
 <div class="yscene"><div class="ycam"><div class="yenv">
 <div class="yback"></div>
@@ -343,10 +343,12 @@ body.ready .mb{opacity:1}
 <section class="alt" id="conferma"><div><h2>Conferma presenza</h2><p class="sub">Fateci sapere se ci sarete</p>
 <form id="f"><label>Nome e cognome<input name="n" required autocomplete="name"></label>
 <label>Ci sarai?<select name="p" id="fp"><option value="si">Sì, ci sarò</option><option value="no">No, non posso esserci</option></select></label>
-<div id="fk"><label>Numero di persone (te compreso)<input name="k" type="number" min="1" max="10" value="1" required></label>
+<div id="fk"><label>Numero di persone presenti (te compreso)<input name="k" type="number" min="1" max="10" value="1" required><small class="hint">Bambini da 3 a 9 anni esclusi: li indichi qui sotto</small></label>
 <label>Ci sono bambini da 3 a 9 anni?<select name="b" id="fbq"><option value="no" selected>No</option><option value="si">Sì</option></select></label>
-<label id="fnb" hidden>Numero bambini<input name="nb" id="nb" type="number" min="1" max="9" value="1"></label></div>
+<label id="fnb" hidden>Numero bambini<input name="nb" id="nb" type="number" min="1" max="9" value="1"></label>
+</div>
 <label>Intolleranze o note<textarea name="t" rows="3"></textarea></label>
+<div id="fw"><div class="card" id="fs"><div><span>Adulti</span><b id="sa">1</b></div><div><span>Bambini</span><b id="sb">0</b></div><div class="tot"><span>Numero totale</span><b id="st">1</b></div></div></div>
 <p id="fe" hidden style="color:#e29a76;margin:12px 0 0">Invio non riuscito, controlla la connessione e riprova.</p><button class="btn" type="submit" id="fb">Invia conferma</button></form>
 <div class="card" id="fm" hidden><p class="long" id="ft"></p></div></div></section>
 <footer>Erika &amp; Luca · 29 agosto 2027</footer>
@@ -363,11 +365,12 @@ const fb=()=>{const t=document.createElement("textarea");t.value=v;t.style.cssTe
 navigator.clipboard?navigator.clipboard.writeText(v).then(ok,fb):fb()};
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwKJZPqk3IIYt-Lt8BqUWsSjVqcSAjvxAfRyMdRzNyI65ZzDLq9VxmZjRtGhY05z9XdvQ/exec";
 const MSG={si:"Grazie per aver confermato la tua presenza, ti aspettiamo in Villa alle 16:30",no:"Risposta inviata, ci dispiace non averti al nostro matrimonio"};
-$("fp").addEventListener("change",()=>{$("fk").style.display=$("fp").value==="si"?"":"none"});
-$("fbq").addEventListener("change",()=>{const s=$("fbq").value==="si";$("fnb").hidden=!s;$("nb").required=s;if(s)$("nb").value=1});
-document.querySelector('input[name=k]').addEventListener("input",e=>{$("nb").max=Math.max(1,(+e.target.value||1)-1)});
+$("fp").addEventListener("change",()=>{$("fk").style.display=$("fw").style.display=$("fp").value==="si"?"":"none"});
+function upd(){const ad=+document.querySelector('input[name=k]').value||0,bm=$("fbq").value==="si"?(+$("nb").value||0):0;$("sa").textContent=ad;$("sb").textContent=bm;$("st").textContent=ad+bm}
+$("fbq").addEventListener("change",()=>{const s=$("fbq").value==="si";$("fnb").hidden=!s;$("nb").required=s;if(s)$("nb").value=1;upd()});
+$("nb").addEventListener("input",upd);document.querySelector('input[name=k]').addEventListener("input",upd);upd();
 $("f").addEventListener("submit",e=>{e.preventDefault();const f=e.target,d=new FormData(f),st=d.get("p"),btn=$("fb");
-const body=new URLSearchParams({nome:d.get("n"),stato:st,persone:st==="si"?d.get("k"):0,bambini:st==="si"&&d.get("b")==="si"?d.get("nb"):0,note:d.get("t")||""});
+const body=new URLSearchParams({nome:d.get("n"),stato:st,persone:st==="si"?(+d.get("k")+(d.get("b")==="si"?+d.get("nb"):0)):0,bambini:st==="si"&&d.get("b")==="si"?d.get("nb"):0,note:d.get("t")||""});
 const show=()=>{btn.textContent="Inviato";btn.disabled=true;$("ft").textContent=MSG[st];$("fm").hidden=false};
 $("fe").hidden=true;btn.disabled=true;btn.textContent="Invio in corso...";
 if(!SCRIPT_URL){show();return}
