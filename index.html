@@ -292,7 +292,7 @@ body.ready .mb{opacity:1}
 .sp:nth-child(odd){transform:rotate(-2deg)}.sp:nth-child(even){transform:rotate(1.8deg) translateY(8px)}
 @-webkit-keyframes mqs{from{-webkit-transform:translate3d(0,0,0)}to{-webkit-transform:translate3d(-50%,0,0)}}@keyframes mqs{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 
-</style></head><body>
+</style></head><body><script>try{history.scrollRestoration='manual'}catch(e){}if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}window.scrollTo(0,0);addEventListener('load',function(){scrollTo(0,0);setTimeout(function(){scrollTo(0,0)},60)});addEventListener('pageshow',function(e){if(e.persisted)scrollTo(0,0)});</script>
 <div id="env" aria-hidden="true">
 <div class="yscene"><div class="ycam"><div class="yenv">
 <div class="yback"></div>
@@ -342,14 +342,15 @@ body.ready .mb{opacity:1}
 
 <section class="alt" id="conferma"><div><h2>Conferma presenza</h2><p class="sub">Fateci sapere se ci sarete</p>
 <form id="f"><label>Nome e cognome<input name="n" required autocomplete="name"></label>
-<label>Ci sarai?<select name="p"><option>Sì, ci sarò</option><option>No, non posso esserci</option></select></label>
-<label>Numero di persone<input name="k" type="number" min="1" max="10" value="1"></label>
+<label>Ci sarai?<select name="p" id="fp"><option value="si">Sì, ci sarò</option><option value="no">No, non posso esserci</option></select></label>
+<label id="fk">Numero di persone (te compreso)<input name="k" type="number" min="1" max="10" value="1" required></label>
 <label>Intolleranze o note<textarea name="t" rows="3"></textarea></label>
-<button class="btn" type="submit">Invia conferma</button></form></div></section>
+<p id="fe" hidden style="color:#e29a76;margin:12px 0 0">Invio non riuscito, controlla la connessione e riprova.</p><button class="btn" type="submit" id="fb">Invia conferma</button></form>
+<div class="card" id="fm" hidden><p class="long" id="ft"></p></div></div></section>
 <footer>Erika &amp; Luca · 29 agosto 2027</footer>
 
 <script>
-const TARGET=new Date("2027-08-29T16:30:00+02:00"),PHONE="";
+const TARGET=new Date("2027-08-29T16:30:00+02:00");
 const $=i=>document.getElementById(i);
 function tick(){let t=Math.max(0,TARGET-Date.now())/1e3|0;
 $("d").textContent=t/86400|0;$("h").textContent=(t%86400)/3600|0;$("m").textContent=(t%3600)/60|0;$("s").textContent=t%60}
@@ -358,9 +359,15 @@ const cb=$("cpIban");
 cb.onclick=()=>{const v=$("iban").textContent.trim();const ok=()=>{cb.textContent="Copiato!";setTimeout(()=>cb.textContent="Copia IBAN",2000)};
 const fb=()=>{const t=document.createElement("textarea");t.value=v;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){}t.remove()};
 navigator.clipboard?navigator.clipboard.writeText(v).then(ok,fb):fb()};
-$("f").addEventListener("submit",e=>{e.preventDefault();const d=new FormData(e.target);
-const msg=`Ciao Erika e Luca! ${d.get("n")}: ${d.get("p")}. Persone: ${d.get("k")}.`+(d.get("t")?` Note: ${d.get("t")}`:"");
-open(`https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`,"_blank")});
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwKJZPqk3IIYt-Lt8BqUWsSjVqcSAjvxAfRyMdRzNyI65ZzDLq9VxmZjRtGhY05z9XdvQ/exec";
+const MSG={si:"Grazie per aver confermato la tua presenza, ti aspettiamo in Villa alle 16:30",no:"Risposta inviata, ci dispiace non averti al nostro matrimonio"};
+$("fp").addEventListener("change",()=>{$("fk").style.display=$("fp").value==="si"?"":"none"});
+$("f").addEventListener("submit",e=>{e.preventDefault();const f=e.target,d=new FormData(f),st=d.get("p"),btn=$("fb");
+const body=new URLSearchParams({nome:d.get("n"),stato:st,persone:st==="si"?d.get("k"):0,note:d.get("t")||""});
+const show=()=>{f.hidden=true;$("ft").textContent=MSG[st];$("fm").hidden=false};
+$("fe").hidden=true;btn.disabled=true;btn.textContent="Invio in corso...";
+if(!SCRIPT_URL){show();return}
+fetch(SCRIPT_URL,{method:"POST",mode:"no-cors",body:body}).then(show,()=>{btn.disabled=false;btn.textContent="Invia conferma";$("fe").hidden=false})});
 const mb=$("mb"),menu=$("menu");
 function setMenu(o){menu.classList.toggle("open",o);mb.setAttribute("aria-expanded",o);$("mt").textContent=o?"Chiudi":"Menu"}
 mb.onclick=()=>setMenu(!menu.classList.contains("open"));
